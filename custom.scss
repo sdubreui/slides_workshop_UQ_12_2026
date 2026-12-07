@@ -1,0 +1,104 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: "Arial", "Helvetica", sans-serif;
+$presentation-heading-font: "Arial", "Helvetica", sans-serif;
+$presentation-heading-color: #00509a;
+$presentation-heading-font-weight: bold;
+$presentation-font-size-root: 28px;
+$body-color: #000000;
+$link-color: #00509a;
+$presentation-title-slide-text-align: left;
+
+/*-- scss:rules --*/
+// Titres : bleu ONERA + filet sous le titre, comme dans le gabarit PPT
+.reveal h2 {
+  font-size: 1.15em;
+  text-align: left;
+  border-bottom: 2px solid #00509a;
+  padding-bottom: 0.15em;
+  margin: 0 0 0.5em 0;
+}
+.reveal h2.title-long { font-size: 0.95em; }
+
+// Contenu
+.reveal .slides section { text-align: left; }
+.reveal ul { margin-left: 1em; }
+.reveal ul li { margin-bottom: 0.3em; }
+.reveal .small  { font-size: 0.82em; }
+.reveal .small li { margin-bottom: 0.2em; }
+.reveal .tiny   { font-size: 0.6em; }
+.reveal section.small ul { font-size: 0.8em; }
+.reveal img { margin: 0; box-shadow: none; }
+.reveal .columns { align-items: flex-start; }
+
+// Couleurs utilitaires (reprises du PPT)
+.b { color: #00509a; }
+.g { color: #00b050; }
+.o { color: #e6a100; }
+.r { color: #e00000; }
+
+// Éléments récurrents
+.figcap { font-size: 0.6em; text-align: center; margin: 0.2em 0; }
+.refs {
+  position: absolute; left: 0; right: 0; top: 618px;
+  font-size: 0.42em; line-height: 1.25; color: #00509a;
+}
+// images : jamais déformées
+.reveal .slides img { height: auto; width: auto; max-width: 100%; object-fit: contain; }
+.reveal .eqsm mjx-container[display="true"] { font-size: 78% !important; margin: 0.25em 0 !important; }
+// diapo 16 : chaque couche masque entièrement les précédentes
+.reveal .stack16 { width: 100%; height: 470px; }
+.reveal .stack16 .layer {
+  width: 100%; height: 100%; background: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 1%;
+}
+.option { color: #00509a; margin: 0.6em 0 1.4em 0; font-size: 0.95em; }
+.callout-box {
+  border: 1.5px solid #00509a; color: #00509a; text-align: center;
+  padding: 0.25em; margin-top: 0.4em; font-size: 0.9em;
+}
+.opaque { background: #fff; }
+
+// "Rectangle rouge" qui apparaît au clic
+.reveal .fragment.custom.red-border { outline: 0 solid transparent; }
+.reveal .fragment.custom.red-border.visible {
+  outline: 3px solid #d00000; outline-offset: 4px; opacity: 1;
+}
+.reveal .fragment.custom.red-border:not(.visible) { opacity: 1; }
+.reveal .green-box { outline: 2px solid #00b050; padding: 0 0.3em; }
+
+// Tableaux
+.reveal table { font-size: 0.62em; margin: 0 auto; }
+.reveal table th, .reveal table td { padding: 0.25em 0.6em; }
+.reveal .results-table table { width: 100%; }
+.reveal .results-table table thead th { background: #b9e0e3; color: #fff; font-weight: bold; }
+.reveal .results-table table tbody tr:nth-child(odd)  { background: #e6f3f4; }
+.reveal .results-table table tbody tr:nth-child(even) { background: #f4fafa; }
+.reveal .results-table table td { font-size: 1.1em; }
+
+// Équations
+.reveal .eqs .katex, .reveal .eqs mjx-container { font-size: 85% !important; }
+.reveal mjx-container[display="true"] { margin: 0.4em 0 !important; }
+
+// Diapo de titre
+.reveal .title-slide {
+  text-align: left;
+  &::before {
+    content: ""; position: absolute; top: 20px; left: 20px; width: 150px; height: 135px;
+    background: url("img/image2.jpeg") no-repeat center / contain;
+  }
+  &::after {
+    content: ""; position: absolute; top: 25px; right: 30px; width: 420px; height: 95px;
+    background: url("img/image1.png") no-repeat center / contain;
+  }
+  h1.title { color: #00509a; font-size: 1.7em; margin-top: 1.6em; }
+  .author { font-size: 0.8em; color: #333; }
+  .institute { font-size: 0.6em; color: #444; }
+}
+.reveal .title-slide .quarto-title-affiliation { display: none; }
+
+// Pied de page + logo
+.reveal .footer { font-size: 0.45em; color: #777; }
+.reveal .slide-logo { max-height: 42px; bottom: 10px; left: 16px; height: auto; }
+.reveal .slide-number { font-size: 0.5em; color: #777; background: transparent; }
+
+.reveal a.applink { color: #00509a; text-decoration: underline; }

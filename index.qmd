@@ -1,0 +1,575 @@
+---
+title: "Uncertainty Quantification for MDAO solved by partitioned approaches: disciplinary surrogate based formulation"
+author: "S. Dubreuil^1,2^, N. Bartoli^1,2^, T. Lefebvre^1,2^, C. Gogu^3^"
+institute: |
+  <span class="small-aff">And former PhD students I. Cardoso and G. Berthelin<br>
+  ^1^ DTIS/ONERA/Université de Toulouse — sylvain.dubreuil@onera.fr<br>
+  ^2^ Fédération ENAC ISAE-SUPAERO ONERA, Université de Toulouse, 31000 Toulouse, France<br>
+  ^3^ Univ Toulouse, IMT Mines Albi, INSA Toulouse, ISAE-SUPAERO, CNRS, ICA, Toulouse, France</span>
+format:
+  pdf:
+    theme: [default, custom.scss]
+    width: 1280
+    height: 720
+    margin: 0.04
+    slide-number: true
+    footer: "Disciplinary surrogate models for MDAO - 02/12/2026"
+    logo: img/image1.png
+    transition: none
+    center: false
+    controls: true
+    hash: true
+    html-math-method: mathjax
+    fig-align: center
+    title-slide-attributes:
+      data-background-color: "#ffffff"
+---
+
+## Context
+
+:::: {.columns}
+
+::: {.column width="48%"}
+- [**MDAO**]{.b} for overall aircraft design (OAD)
+- [Include [high-fidelity solvers]{.b} in the OAD]{.fragment fragment-index=1}
+- [Partitioned approach $\Rightarrow$ non intrusive coupling of disciplinary solvers]{.fragment fragment-index=2}
+- [MDA $\Rightarrow$ [non-linear system of equations]{.b} solved by block]{.fragment fragment-index=3}
+
+::: {.fragment fragment-index=3}
+::: {.eqsm}
+**MDO**
+
+$$
+\begin{aligned}
+\text{minimize}\quad & f_{\mathrm{obj}}(x, \textcolor{blue}{F_a^*}, \textcolor{red}{U_s^*})\\
+\text{s.t.}\quad & h(x, \textcolor{blue}{F_a^*}, \textcolor{red}{U_s^*}) = 0 \qquad g(x, \textcolor{blue}{F_a^*}, \textcolor{red}{U_s^*}) \geq 0
+\end{aligned}
+$$
+
+**MDA**
+
+$$
+\begin{cases}
+\textcolor{blue}{F_a} = \textcolor{blue}{\mathcal{M}_a}(x, \textcolor{red}{U_s})\\
+\textcolor{red}{U_s} = \textcolor{red}{\mathcal{M}_s}(x, \textcolor{blue}{F_a})
+\end{cases}
+$$
+:::
+:::
+:::
+
+::: {.column width="52%"}
+:::: {.r-stack}
+![](img/image3.png){style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image4.png){.fragment fragment-index=1 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image5.png){.fragment fragment-index=3 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+::::
+:::
+
+::::
+
+## Context: formulations, some examples
+
+:::: {.columns}
+
+::: {.column width="33%"}
+![](img/image8.png){style="height:auto;max-height:400px;width:auto;max-width:100%"}
+
+**Gradient-based**
+
+- Need for efficient gradient computation
+- Only differentiable problems
+:::
+
+::: {.column width="34%" .fragment fragment-index=2}
+::: {.fragment .custom .red-border fragment-index=3}
+![](img/image10.png){style="height:auto;max-height:400px;width:auto;max-width:100%"}
+
+**Disciplinary surrogate-based Bayesian optimization**
+
+- Exploit the partitioned scheme
+:::
+:::
+
+::: {.column width="33%" .fragment fragment-index=1}
+![](img/image9.png){style="height:auto;max-height:400px;width:auto;max-width:100%"}
+
+**Surrogate-based Bayesian optimization**
+
+- Gradient free approach
+:::
+
+::::
+
+## Disciplinary surrogate models
+
+:::: {.columns}
+
+::: {.column width="32%"}
+![](img/image10.png){style="height:auto;max-height:470px;width:auto;max-width:100%"}
+:::
+
+::: {.column width="68%"}
+::: {.option}
+**Option 1:** Adaptive enrichment of the disciplinary surrogate models to solve the MDA + your favorite optimization algo.
+:::
+
+::: {.option}
+**Option 2:** Bayesian MDO $\Rightarrow$ adaptive enrichment of the disciplinary surrogate models to explore the design space for optimization.
+:::
+:::
+
+::::
+
+::: {.fragment .callout-box}
+Both options are based on adaptive enrichment of disciplinary surrogate models
+:::
+
+## Disciplinary surrogate models
+
+:::: {.columns}
+
+::: {.column width="52%"}
+- [Gaussian Process]{.b} as surrogate model of each disciplinary solver
+- Exploit the [interpolation uncertainty]{.b} for adaptive sampling
+- Illustration
+
+:::: {.r-stack}
+::: {.fragment .fade-out fragment-index=1}
+$$
+\begin{aligned}
+f_1(x, y_2) &= x^2 - \frac{\cos(y_2)}{2}\\
+f_2(x, y_1) &= x + y_1\\
+x, y_1, y_2 &\in \mathbb{R}
+\end{aligned}
+$$
+:::
+
+::: {.fragment fragment-index=1}
+$$
+\begin{cases}
+\hat{y}_1 = \mu_1(x, \hat{y}_2) + \epsilon_1(x, \hat{y}_2)\\
+\hat{y}_2 = \mu_2(x, \hat{y}_1) + \epsilon_2(x, \hat{y}_1)
+\end{cases}
+$$
+:::
+::::
+:::
+
+::: {.column width="48%"}
+:::: {.r-stack}
+![](img/image12.png){style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image14.png){.fragment fragment-index=1 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+::::
+:::
+
+::::
+
+## Disciplinary surrogate models: distribution of the fixed point {.title-long}
+
+:::: {.columns}
+
+::: {.column width="52%"}
+$$
+\begin{cases}
+\hat{y}_1 = \mu_1(x, \hat{y}_2) + \epsilon_1(x, \hat{y}_2)\\
+\hat{y}_2 = \mu_2(x, \hat{y}_1) + \epsilon_2(x, \hat{y}_1)
+\end{cases}
+$$
+
+- Non-linear system of equations where each line (or block) is a GP $\Rightarrow$ the fixed point solution is [random but not Gaussian]{.b}
+- [Adaptive sampling criteria]{.b} are necessarily based on this distribution
+- How to compute/sample it?
+:::
+
+::: {.column width="48%"}
+![](img/image14.png){style="height:auto;max-height:560px;width:auto;max-width:100%"}
+:::
+
+::::
+
+## Disciplinary surrogate models: distribution of the fixed point {#sl-fixed-point .title-long}
+
+:::: {.columns}
+
+::: {.column width="58%" .small}
+- How to compute/sample the distribution of the coupling variables?
+  - [Linearization around the solution of the mean GPs](#sl-lin-1){.applink} [(details in appendix)]{.tiny .b}
+    - [Analytical multi-dimensional Gaussian distribution]{.g}
+    - [Non-linear terms can be non-negligible]{.r}
+  - Monte Carlo sampling of GPs trajectories and numerical resolution for each sample
+    - [Accurate approximation of the distribution]{.g}
+    - [High stochastic dimension (GPs discretization) $\Rightarrow$ difficulty to exploit the distribution]{.r}
+  - [Monte Carlo sampling of perfectly correlated GPs]{.fragment .custom .red-border fragment-index=1}
+    - [Take into account the non-linearity of the mean of each GP and reduce the stochastic dimension to one Gaussian random variable per discipline output]{.g}
+    - [Neglect the non-linearity due to the GP autocorrelation]{.r}
+
+::: {.fragment fragment-index=2}
+$$
+\hat{y}_i = \mu_i(x, \hat{y}_{c}) + \sigma_i(x, \hat{y}_{c})\,\xi_i, \quad i \in \{1, 2\}
+$$
+where $\xi_i \sim \mathcal{N}(0, 1)$.
+:::
+:::
+
+::: {.column width="42%"}
+:::: {.r-stack}
+![](img/image14.png){style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image16.png){.fragment fragment-index=2 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image17.png){.fragment fragment-index=3 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+::::
+:::
+
+::::
+
+## Option 1: adaptive sampling to solve the MDA
+
+:::: {.columns}
+
+::: {.column width="52%"}
+- The distribution of the coupling variable is post-processed to determine if the [current approximation of the solution is accurate enough]{.b}. (e.g. threshold on the trace of the covariance matrix)
+
+- [Sensitivity analysis (Sobol index)]{.b} is used to determine which disciplinary solver to enrich (PCE based estimation)
+:::
+
+::: {.column width="48%"}
+:::: {.r-stack}
+![](img/image17.png){style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image18.png){.fragment fragment-index=1 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image19.png){.fragment fragment-index=2 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+
+![](img/image20.png){.fragment fragment-index=3 style="height:auto;max-height:560px;width:auto;max-width:100%"}
+::::
+:::
+
+::::
+
+## Option 1: adaptive sampling to solve the MDA
+
+:::: {.columns}
+
+::: {.column width="52%"}
+- [Uncertainty is reduced around the actual MDA solution]{.g}
+- [Can be used as the MDA solver in an MDAO process]{.g}
+- [Works well with gradient-free solvers such as EGO]{.g}
+- [Gradient-based optimizer $\Rightarrow$ accurate gradient approximation?]{.o}
+:::
+
+::: {.column width="48%"}
+![](img/image20.png){style="height:auto;max-height:560px;width:auto;max-width:100%"}
+:::
+
+::::
+
+## Option 1: adaptive sampling to solve the MDA
+
+- [Gradient-based optimizer $\Rightarrow$ accurate gradient approximation?]{.o}
+- A dedicated adaptive sampling strategy is proposed in [1]
+- Sampling along the current steepest descent direction in a trust region
+- [The gradient of the approximation is improved]{.g}
+
+:::: {.r-stack}
+::: {.fragment .fade-out fragment-index=1}
+![](img/image21.png){style="height:auto;max-height:270px;width:auto;max-width:100%"}
+:::
+
+::: {.fragment fragment-index=1}
+:::: {.columns}
+::: {.column width="35%"}
+::: {.figcap .b}
+Initial enrichment strategy
+:::
+![](img/image20.png){style="height:auto;max-height:270px;width:auto;max-width:100%"}
+:::
+::: {.column width="35%"}
+::: {.figcap .b}
+Gradient approx. enrichment strategy
+:::
+![](img/image22.png){style="height:auto;max-height:270px;width:auto;max-width:100%"}
+:::
+::::
+:::
+::::
+
+::: {.refs}
+[1] Cardoso, I., Dubreuil, S., Bartoli, N. et al. Dedicated enrichment strategy for gradient-based MDO using disciplinary surrogates. *Struct Multidisc Optim* **69**, 121 (2026).
+:::
+
+## Option 1: adaptive sampling to solve the MDA
+
+Illustration on the Sellar test case
+
+:::: {.columns .eqsm}
+::: {.column width="55%"}
+$$
+\begin{aligned}
+\underset{z \in \mathcal{Z}}{\arg\min}\;\; & z_3^3 + z_2 + y_1^* + \exp(-y_2^*)\\
+\text{s.t.}\;\; & 3.16 - y_1^* \leq 0\\
+ & y_2^* - 24 \leq 0
+\end{aligned}
+$$
+:::
+::: {.column width="45%"}
+$$
+\begin{cases}
+y_1 = z_1^2 + z_2 + z_3 - 0.2\,y_2\\
+y_2 = \sqrt{y_1} + z_1 + z_2
+\end{cases}
+$$
+:::
+::::
+
+:::: {.r-stack}
+::: {.fragment .fade-out fragment-index=1}
+::: {.figcap .b}
+Solving the MDA on 100 random points
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.figcap .b}
+Initial enrichment strategy
+:::
+![](img/image26.png){style="height:auto;max-height:320px;width:auto;max-width:100%"}
+:::
+::: {.column width="50%"}
+::: {.figcap .b}
+Gradient approx. enrichment strategy
+:::
+![](img/image25.png){style="height:auto;max-height:320px;width:auto;max-width:100%"}
+:::
+::::
+:::
+
+::: {.fragment fragment-index=1}
+::: {.figcap .b}
+Solving the MDO problem
+:::
+![](img/image27.png){style="height:auto;max-height:320px;width:auto;max-width:100%"}
+:::
+::::
+
+## Option 2: Bayesian MDO $\Rightarrow$ C-EGMDO
+
+:::: {.columns}
+
+::: {.column width="55%" .small}
+- Initially proposed in [2] and improved to handle constraints in [3]
+- Non-linear MDA $\Rightarrow$ [Non-Gaussian model of the objective function]{.b}
+- We use a KL-PCE representation of the objective
+
+$$
+\begin{aligned}
+\hat{f}^{\mathrm{KL}}_{\mathrm{obj}}(\boldsymbol{x}, \Xi) &\approx \tilde{f}_{\mathrm{obj}}(\boldsymbol{x}, \Xi, \boldsymbol{\eta})\\
+&= \tilde{\boldsymbol{\mu}}_{\hat f_{\mathrm{obj}}}(\boldsymbol{x}, \boldsymbol{\eta}) + \sum_{k=1}^{m}\Big(\sum_{l=2}^{P} \mathbf{a}_l^{\mathsf T}\boldsymbol{\varphi}_k \mathrm{H}_l(\Xi)\Big)\tilde{\boldsymbol{\varphi}}_k(\boldsymbol{x}, \boldsymbol{\eta}),
+\end{aligned}
+$$
+
+- [[2 step uncertainty reduction]{.b}]{.fragment fragment-index=1}
+- [Same idea for constrained problems, with a GP of each constraint]{.fragment fragment-index=2}
+:::
+
+::: {.column width="45%"}
+:::: {.r-stack}
+
+![](img/image29.png){style="height:auto;max-height:470px;width:auto;max-width:100%"}
+
+
+![](img/image30.png){.fragment fragment-index=1 style="height:auto;max-height:470px;width:auto;max-width:100%"}
+
+<!-- ![](img/image31.png){.fragment fragment-index=2 style="height:auto;max-height:470px;width:auto;max-width:120%"} -->
+
+![](img/image31.png){.fragment fragment-index=2 style="width:auto"}
+
+<!-- ![](img/image32.png){.fragment fragment-index=3 style="height:auto;max-height:470px;width:auto;max-width:120%"} -->
+
+![](img/image32.png){.fragment fragment-index=3 style="width:auto"}
+
+::::
+:::
+
+::::
+
+::: {.refs}
+[2] Dubreuil, S., Bartoli, N., Gogu, C. et al. Towards an efficient global multidisciplinary design optimization algorithm. *Struct Multidisc Optim* **62**, 1739–1765 (2020)\
+[3] Cardoso, I., Dubreuil, S., Bartoli, N. et al. Constrained efficient global multidisciplinary design optimization using adaptive disciplinary surrogate enrichment. *Struct Multidisc Optim* **67**, 23 (2024)
+:::
+
+## Illustration: the Sellar test case
+
+$$
+\begin{aligned}
+\underset{z \in \mathcal{Z}}{\arg\min}\;\; & z_3^3 + z_2 + y_1^* + \exp(-y_2^*)\\
+\text{s.t.}\;\; & 3.16 - y_1^* \leq 0\\
+ & y_2^* - 24 \leq 0
+\end{aligned}
+$$
+
+$$
+\begin{cases}
+y_1 = z_1^2 + z_2 + z_3 - 0.2\,y_2\\
+y_2 = \sqrt{y_1} + z_1 + z_2
+\end{cases}
+$$
+Problem modified to have 2 minima
+
+::: {.results-table}
+| | GB-SLSQP | | GF-COBYLA | | [GB-EGMDA]{.g} | Bayesian | |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| | MDF | IDF | MDF | IDF | [MDF]{.g} | SEGO-WB2 | [C-EGMDO-WB2]{.g} |
+| Success | [43/100]{.o} | 59/100 | 55/100 | 90/100 | [42/100]{.o} | 95/100 | [96/100]{.g} |
+| $n_1$ | 68.1 | 51.6 | 167.1 | 105.5 | [18.3]{.g} | 28.3 | [13]{.g} |
+| $n_2$ | 68.1 | 51.6 | 167.1 | 105.5 | [17.9]{.g} | 28.3 | [9.8]{.g} |
+:::
+
+## Vector-valued coupling variables
+
+- High-fidelity solvers often involve [high dimensional vector-valued coupling variables]{.b} (e.g. displacement field – pressure field)
+
+::: {.eqsm}
+- In [4] we propose to model each disciplinary solver by a surrogate combining [Proper Orthogonal Decomposition]{.b} + GP interpolation (DPOD+I)
+
+$$
+\begin{cases}
+\hat{F}_a(x, \textcolor{red}{\hat\alpha_s^j}, j{=}1,\dots,n_s) = \phi_a^0 + \sum_{i=1}^{n_a} \textcolor{blue}{\hat\alpha_a^i}(x, \textcolor{red}{\hat\alpha_s^j}, j{=}1,\dots,n_s)\,\phi_a^i\\[2mm]
+\hat{U}_s(x, \textcolor{blue}{\hat\alpha_a^j}, j{=}1,\dots,n_a) = \phi_s^0 + \sum_{i=1}^{n_s} \textcolor{red}{\hat\alpha_s^i}(x, \textcolor{blue}{\hat\alpha_a^j}, j{=}1,\dots,n_a)\,\phi_s^i
+\end{cases}
+$$
+
+- In [5] we extend the approach to POD interpolation on Grassmann manifold (the basis depends on the design variable)
+
+$$
+\begin{cases}
+\hat{F}_a(x, \textcolor{red}{\hat\alpha_s^j}, j{=}1,\dots,n_s) = \phi_a^0 + \sum_{i=1}^{n_a} \textcolor{blue}{\hat\alpha_a^i}(x, \textcolor{red}{\hat\alpha_s^j}, j{=}1,\dots,n_s)\,\hat\phi_a^i\textcolor{red}{(x)}\\[2mm]
+\hat{U}_s(x, \textcolor{blue}{\hat\alpha_a^j}, j{=}1,\dots,n_a) = \phi_s^0 + \sum_{i=1}^{n_s} \textcolor{red}{\hat\alpha_s^i}(x, \textcolor{blue}{\hat\alpha_a^j}, j{=}1,\dots,n_a)\,\phi_s^i
+\end{cases}
+$$
+
+:::
+
+::: {.refs}
+[4] Berthelin, G., Dubreuil, S., Salaün, M., Bartoli, N., & Gogu, C. (2022). Disciplinary proper orthogonal decomposition and interpolation for the resolution of parameterized multidisciplinary analysis. *International Journal for Numerical Methods in Engineering*, 123(15), 3594-3626.\
+[5] Cardoso, I., Dubreuil, S., Bartoli, N., Gogu, C. and Salaün, M. "Model order reduction for parameterized multidisciplinary analysis using disciplinary surrogates: application to non-linear solvers," AIAA 2024-1407. AIAA SCITECH 2024 Forum. January 2024.
+:::
+
+## Vector-valued coupling variables: illustrations
+
+MDA aero-elasticity (Euler–linear elasticity) parameterized in Mach (0.65–0.85) and AoA (2.5–12.5)
+
+:::: {.columns}
+::: {.column width="62%"}
+![](img/image37.png){width=100%}
+:::
+::: {.column width="38%"}
+![](img/image38.png){style="height:auto;max-height:420px;width:auto;max-width:100%"}
+
+::: {.figcap .b}
+DoE of local POD bases
+:::
+:::
+::::
+
+## Vector-valued coupling variables: illustrations
+
+Test on 10 points
+
+:::: {.r-stack .stack16}
+::: {.layer}
+![](img/image39.png){style="height:auto;max-height:400px;max-width:36%"}
+![](img/image40.png){style="height:auto;max-height:400px;max-width:36%"}
+![](img/image41.png){style="height:auto;max-height:300px;max-width:30%"}
+:::
+
+::: {.layer .fragment fragment-index=1}
+![](img/image42.png){style="height:auto;max-height:400px;max-width:36%"}
+![](img/image43.png){style="height:auto;max-height:400px;max-width:36%"}
+![](img/image44.png){style="height:auto;max-height:300px;max-width:30%"}
+:::
+
+::: {.layer .fragment fragment-index=2}
+![](img/image45.png){style="height:auto;max-height:400px;max-width:36%"}
+![](img/image46.png){style="height:auto;max-height:400px;max-width:36%"}
+![](img/image47.png){style="height:auto;max-height:300px;max-width:30%"}
+:::
+
+::: {.layer .fragment fragment-index=3}
+| | $\mathbb{E}(n^s_{\mathrm{eval}})$ | $\mathbb{E}(n^a_{\mathrm{eval}})$ | $n^s_{\mathrm{eval}}$ (Training) | $n^a_{\mathrm{eval}}$ (Training) | $\mathbb{E}(\epsilon^s_{\mathrm{rel}})$ | $\mathbb{E}(\epsilon^a_{\mathrm{rel}})$ |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| True MDA | 7.3 | 7.3 | 0 | 0 | — | — |
+| Approx. MDA | [3]{.green-box} | [2.1]{.green-box} | 80 | 80 | 0.82% | 0.34% |
+:::
+::::
+
+## Conclusion {.small}
+
+- Disciplinary surrogate models are a very efficient approach to deal with MDAO problems that include [solvers with a high numerical cost]{.b}
+- Limitations
+  - Dimension of the disciplinary GP input = dim(design space) + dim(coupling variable space) $\Rightarrow$ need for [effective dimensionality reduction methods]{.b}
+  - Approximation of the coupling variable distribution can be relatively time consuming (Monte Carlo sampling) $\Rightarrow$ [efficient implementation]{.b}
+- Perspectives
+  - Replace POD by recent model order reduction methods (e.g. shifted POD) — R. Koprinkov PhD thesis
+  - Use both option 1 (EGMDA) and option 2 (EGMDO) in a trust region framework (global/local steps)
+  - Towards [robust and reliable MDAO]{.b} $\Rightarrow$ PhD project in colaboration with IRT 
+- Related work
+  - K. Yuan, A. Renganathan (2026). *REMAL: Residual Equilibrium Manifold Active Learning for Surrogate Based Multidisciplinary Design Analysis*. arXiv preprint arXiv:2606.13245. $\Rightarrow$ Learn the residual vector with a multitask GP instead of the disciplines independently, with an enrichment criterion based on learning the zero iso-valued line
+  - S. Baars, J. Parekh, I. Antonau, P. Bekemeyer, U. Römer (2024). *Partitioned surrogates and Thompson sampling for multidisciplinary Bayesian optimization*. arXiv preprint $\Rightarrow$ Replace the acquisition function of EGMDO by Thompson sampling
+  - A. Kudva, J.A. Paulson, BONSAI: Structure-exploiting robust Bayesian optimization for networked black-box systems under uncertainty, Computers & Chemical Engineering, 204:109393, 2026
+
+## Appendix: linearization of the random fixed point (1/2) {#sl-lin-1 .small .title-long}
+
+**Setting (2D).** Mean fixed point $\mathbf{y}^*=(y_1^*,y_2^*)$ solves $y_1=\mu_1(x,y_2)$, $y_2=\mu_2(x,y_1)$. Write $\hat{y}_i = y_i^* + \delta_i$ and
+
+$$
+\hat{y}_1=\mu_1(x,\hat{y}_2)+\epsilon_1(x,\hat{y}_2),\qquad
+\hat{y}_2=\mu_2(x,\hat{y}_1)+\epsilon_2(x,\hat{y}_1),
+$$
+
+with $\epsilon_1,\epsilon_2$ independent centered GPs of variance $\sigma_1^2,\sigma_2^2$.
+
+**First-order expansion** around $\mathbf{y}^*$, with $a=\dfrac{\partial\mu_1}{\partial y_2}(x,y_2^*)$ and $b=\dfrac{\partial\mu_2}{\partial y_1}(x,y_1^*)$:
+
+$$
+\begin{aligned}
+\delta_1 &= a\,\delta_2 + \epsilon_1(x,y_2^*) + \underbrace{\partial_{y_2}\epsilon_1\,\delta_2}_{\text{2nd order, neglected}}\\
+\delta_2 &= b\,\delta_1 + \epsilon_2(x,y_1^*) + \underbrace{\partial_{y_1}\epsilon_2\,\delta_1}_{\text{2nd order, neglected}}
+\end{aligned}
+$$
+
+Set $\varepsilon_1=\epsilon_1(x,y_2^*)\sim\mathcal{N}(0,\sigma_1^2)$ and $\varepsilon_2=\epsilon_2(x,y_1^*)\sim\mathcal{N}(0,\sigma_2^2)$, with $\sigma_1^2=\sigma_1^2(x,y_2^*)$ and $\sigma_2^2=\sigma_2^2(x,y_1^*)$.
+
+[[Back to the main slide]{.tiny}](#sl-fixed-point){.applink}
+
+## Appendix: linearization of the random fixed point (2/2) {#sl-lin-2 .small .title-long}
+
+**Linear system** in $\boldsymbol\delta=(\delta_1,\delta_2)^\top$:
+
+$$
+\underbrace{\begin{pmatrix}1 & -a\\ -b & 1\end{pmatrix}}_{\mathbf{I}-\mathbf{J}}
+\begin{pmatrix}\delta_1\\ \delta_2\end{pmatrix}
+=\begin{pmatrix}\varepsilon_1\\ \varepsilon_2\end{pmatrix}
+\;\Rightarrow\;
+\begin{cases}
+\delta_1=\dfrac{\varepsilon_1+a\,\varepsilon_2}{1-ab}\\[3mm]
+\delta_2=\dfrac{\varepsilon_2+b\,\varepsilon_1}{1-ab}
+\end{cases}
+\qquad (ab\neq 1)
+$$
+
+**Result.** The fixed point is approximated by a Gaussian vector
+
+$$
+\hat{\mathbf{y}}\;\approx\;\mathcal{N}\big(\mathbf{y}^*,\;\boldsymbol\Sigma\big),\qquad
+\boldsymbol\Sigma=(\mathbf{I}-\mathbf{J})^{-1}\,\mathrm{diag}(\sigma_1^2,\sigma_2^2)\,(\mathbf{I}-\mathbf{J})^{-\top}
+=\frac{1}{(1-ab)^2}\begin{pmatrix}\sigma_1^2+a^2\sigma_2^2 & b\,\sigma_1^2+a\,\sigma_2^2\\ b\,\sigma_1^2+a\,\sigma_2^2 & \sigma_2^2+b^2\sigma_1^2\end{pmatrix}
+$$
+
+In dimension $n$: $\hat{\mathbf{y}}\approx\mathbf{y}^*+(\mathbf{I}-\mathbf{J})^{-1}\boldsymbol\varepsilon$, with $\mathbf{J}_{ij}=\partial\mu_i/\partial y_j$ (zero diagonal blocks) and $\boldsymbol\varepsilon\sim\mathcal{N}(\mathbf{0},\mathrm{diag}(\sigma_i^2))$.
+
+[[Back to the main slide]{.tiny}](#sl-fixed-point){.applink}
